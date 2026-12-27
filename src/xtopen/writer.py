@@ -182,7 +182,7 @@ def write_xb(
 
     max_node = hdr.max_node
     if max_node is None and _is_sch_4part(schema_name):
-        max_node = max((n.index for n in nodes), default=0) + 1
+        max_node = max((n.type for n in nodes), default=0)
 
     buf = bytearray(_build_common_header("binary", schema_name, ufs))
     buf.extend(b"PS\x00\x00")
@@ -342,7 +342,7 @@ def write_xt(
     ufs = hdr.user_field_size or 0
     max_node = hdr.max_node
     if max_node is None and _is_sch_4part(schema_name):
-        max_node = max((n.index for n in nodes), default=0) + 1
+        max_node = max((n.type for n in nodes), default=0)
 
     hdr_bytes = _build_common_header("text", schema_name, ufs)
     parts: list[str] = [

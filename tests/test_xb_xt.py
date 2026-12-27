@@ -4,17 +4,25 @@ from __future__ import annotations
 
 import struct
 
+import pytest
+
 from tests.conftest import make_box
 from xtopen import parse_delta, parse_xb, parse_xt, write_xb, write_xt, xb_to_xt, xt_to_xb
 from xtopen.xb import _MAGIC_FILL
 
 
-def test_xb_form1_and_form2_roundtrip(box_model) -> None:
+# Index 65530 encodes as (-32764, 1), starting with the scalar unset value.
+@pytest.mark.parametrize("first_index", [1, 65530])
+def test_xb_form1_and_form2_roundtrip(first_index: int) -> None:
+    box_model = make_box(first_index=first_index)
     for form2 in (False, True):
         data = write_xb(box_model, form2=form2)
         parsed = parse_xb(data)
         assert parsed.remaining_bytes == 0
         assert parsed.header.form2 == form2
+        if form2:
+            assert parsed.header.max_node == max(n.type for n in box_model.nodes)
+            assert parse_xt(write_xt(box_model.nodes)).header.max_node == parsed.header.max_node
         assert len(parsed.nodes) == len(box_model.nodes)
         for a, b in zip(box_model.nodes, parsed.nodes):
             assert a.type == b.type
