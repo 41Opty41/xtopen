@@ -188,9 +188,10 @@ def _wire_halfedges_in_loop(
     return fin_ids[0]
 
 
-def make_box(dx: float = 1.0, dy: float = 2.0, dz: float = 3.0) -> ParseResult:
+def make_box(dx: float = 1.0, dy: float = 2.0, dz: float = 3.0, *, first_index: int = 1) -> ParseResult:
     """Build a closed axis-aligned box [0, dx] x [0, dy] x [0, dz] (meters)."""
     b = _XtBrepBuilder()
+    b._next_idx = first_index
     body_idx, shell_idx, region_idx = b.alloc(), b.alloc(), b.alloc()
 
     coords = [

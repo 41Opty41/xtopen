@@ -120,8 +120,11 @@ class Cur:
     def u8(self) -> int:
         return self.take(1)[0]
 
+    def _raw_i16(self) -> int:
+        return struct.unpack("<h" if self.le else ">h", self.take(2))[0]
+
     def i16(self) -> int | None:
-        v = struct.unpack("<h" if self.le else ">h", self.take(2))[0]
+        v = self._raw_i16()
         return None if v == UNSET_I else v
 
     def u16(self) -> int:
@@ -136,8 +139,9 @@ class Cur:
         return None if v == UNSET_R else v
 
     def index(self) -> int | None:
-        rem = self.i16()
-        if rem is None or rem == 0:
+        # Even UNSET_I is a valid negative remainder in a two-word index.
+        rem = self._raw_i16()
+        if rem == 0:
             return None
         if rem < 0:
             q = self.u16()
